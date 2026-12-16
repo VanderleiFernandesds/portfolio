@@ -1,0 +1,261 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Fontes
+   ========================================================================== */
+@font-face {
+  font-family: Geist;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/geist-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Geist;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/geist-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Métricas ajustadas para a troca de fonte não deslocar o layout. */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local(Arial);
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+  size-adjust: 104.76%;
+}
+
+/* ==========================================================================
+   Variantes: tema por classe .dark no <html>, breakpoints do layout e a
+   entrada da foto (html.intro, aplicada no index.html antes da pintura).
+   ========================================================================== */
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(html:not(.dark), html:not(.dark) *));
+@custom-variant intro (&:where(html.intro *));
+@custom-variant mobile (@media (max-width: 900px));
+@custom-variant desktop (@media (min-width: 901px));
+@custom-variant phone (@media (max-width: 640px));
+@custom-variant tiny (@media (max-width: 480px));
+@custom-variant short (@media (max-height: 760px));
+@custom-variant laptop-row (@media (min-width: 901px) and (max-width: 1279px));
+
+/* ==========================================================================
+   Tokens de tema (claro por padrão, .dark no <html>)
+   ========================================================================== */
+:root {
+  /* Margem lateral única do site: cabeçalho, hero, rodapé e botões fixos. */
+  --gutter: clamp(1.25rem, 5vw, 6rem);
+
+  --stage-day: 1;
+  --stage-ink: #0b0c0c;
+  --stage-floor: #f6f6f3;
+  --stage-backdrop: #f2f4f7;
+  --stage-glow: #96b9f6;
+  --stage-streak: #4c8aee;
+  --stage-core: #2a6fe0;
+
+  --accent: #2a72ea;
+  --ring: #1f66de;
+  --foreground: #0b0c0c;
+  --card: #fff;
+  --muted: #ecece8;
+  --border: #e2e2dd;
+
+  /* Progresso da cena (0 a 1); atualizado pelo Stage a cada quadro. */
+  --p: 0;
+
+  color-scheme: light;
+}
+.dark {
+  --stage-day: 0;
+  --stage-ink: #fff;
+  --stage-floor: #02040a;
+  --stage-backdrop: #000;
+  --stage-glow: #164aa6;
+  --stage-streak: #8fc0ff;
+  --stage-core: #fff;
+
+  --accent: #5c9dff;
+  --ring: #76acff;
+  --foreground: #f2f4f3;
+  --card: color-mix(in oklab, var(--stage-floor), white 9%);
+  --muted: color-mix(in oklab, var(--stage-floor), white 5.5%);
+  --border: color-mix(in oklab, var(--stage-floor), white 13%);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: Geist, "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: var(--stage-ink);
+  --color-floor: var(--stage-floor);
+  --color-backdrop: var(--stage-backdrop);
+  --color-accent: var(--accent);
+  --color-ring: var(--ring);
+  --color-fg: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+
+  --animate-portrait-in: portrait-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Só o "from": a animação termina na opacidade ligada à rolagem. */
+@keyframes portrait-in {
+  from {
+    opacity: 0;
+    translate: 0 32px;
+  }
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    color: var(--foreground);
+    background: var(--stage-floor);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  button {
+    cursor: pointer;
+  }
+  svg {
+    flex-shrink: 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* ==========================================================================
+   Utilitários ligados ao progresso da cena (--p)
+   ========================================================================== */
+
+/* Elementos da hero: somem nos primeiros 12% da rolagem. */
+@utility hero-fade {
+  opacity: clamp(0, calc(1 - var(--p) * 8.33), 1);
+  transition: opacity 0.15s linear;
+}
+
+/* Aparece em --in e some em --out, na velocidade --speed (faixa de --p). */
+@utility band-fade {
+  opacity: min(
+    clamp(0, calc((var(--p) - var(--in)) * var(--speed, 22.5)), 1),
+    clamp(0, calc((var(--out, 2) - var(--p)) * var(--speed, 22.5)), 1)
+  );
+}
+
+/* Títulos de capítulo: centralizados, sobem 16px enquanto entram. */
+@utility chapter {
+  --shown: clamp(0, calc((var(--p) - var(--in)) * var(--speed, 22.5)), 1);
+  position: absolute;
+  left: 50%;
+  z-index: 20;
+  font-size: clamp(2.2rem, 3.6vw, 4.1rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: min(var(--shown), clamp(0, calc((var(--out) - var(--p)) * var(--speed, 22.5)), 1));
+  transform: translate(-50%, calc((1 - var(--shown)) * 16px));
+}
+
+/* Contato: entra em --in e sobe 18px. */
+@utility rise-in {
+  --shown: clamp(0, calc((var(--p) - var(--in)) * 20), 1);
+  opacity: var(--shown);
+  transform: translate(-50%, calc((1 - var(--shown)) * 18px));
+}
+
+/* Funde a base do laptop com o fundo enquanto a tampa abre (valores vêm da cena 3D). */
+@utility stage-fade {
+  inset: var(--fade-from, 100%) 0 0 0;
+  opacity: var(--fade, 0);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--stage-floor) 30%, transparent) calc(var(--fade-span, 120px) * 0.3),
+    color-mix(in srgb, var(--stage-floor) 74%, transparent) calc(var(--fade-span, 120px) * 0.64),
+    var(--stage-floor) var(--fade-span, 120px)
+  );
+}
+
+/* Separador "/" em destaque entre itens de lista em linha. */
+@utility slash-list {
+  & > li + li::before {
+    content: "/";
+    margin: 0 0.6em;
+    color: var(--accent);
+  }
+}
+
+/* ==========================================================================
+   Elementos criados pelos módulos da cena (sem JSX onde aplicar classes)
+   ========================================================================== */
+@layer components {
+  /* O canvas tem resolução = tamanho × devicePixelRatio; sem tamanho em CSS ele seria
+     exibido nessa resolução e, com zoom abaixo de 100%, deixava parte da tela sem fundo. */
+  .stage-ascii canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .stage-scene canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1s;
+    /* Na fase de projetos o laptop desliza para a esquerda e abre espaço para os detalhes. */
+    transform: translateX(
+      calc(-21vw * min(clamp(0, calc((var(--p) - 0.408) / 0.108), 1), clamp(0, calc((0.86 - var(--p)) / 0.12), 1)))
+    );
+  }
+  .stage-scene canvas.is-ready {
+    opacity: 1;
+  }
+  /* Sem espaço lateral para os detalhes, no mobile o laptop fica centralizado. */
+  @media (max-width: 900px) {
+    .stage-scene canvas {
+      transform: none;
+    }
+  }
+
+  /* Nome animado (stroke-draw-type.js): o SVG tem respiro de ascendente/descendente +
+     0,07em de margem interna; as margens negativas o reduzem à faixa das maiúsculas. */
+  .stroke-word {
+    display: inline-block;
+    overflow: visible;
+    margin-block: -0.365em;
+    vertical-align: baseline !important;
+  }
+  .stroke-word__fill {
+    fill: currentColor;
+  }
+  .stroke-word__stroke {
+    stroke: currentColor;
+  }
+  .stroke-word__tip {
+    stroke: var(--accent);
+  }
+}

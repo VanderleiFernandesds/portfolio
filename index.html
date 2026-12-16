@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+  <title>Vanderlei Fernandes | Desenvolvedor Full Stack</title>
+  <meta name="description" content="Portfólio de Vanderlei Fernandes, desenvolvedor Full Stack com foco em Front-End e UI/UX.">
+  <meta name="author" content="Vanderlei Fernandes">
+  <meta name="theme-color" content="#02040a">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Vanderlei Fernandes | Desenvolvedor Full Stack">
+  <meta property="og:description" content="Desenvolvedor Full Stack com foco em Front-End e UI/UX.">
+
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- Aplica o tema salvo antes da pintura para evitar o flash do tema errado. -->
+  <script>
+    try {
+      if (localStorage.getItem('theme') === 'light') document.documentElement.classList.remove('dark');
+    } catch (e) {}
+    // A foto da hero espera o nome ser desenhado (a Hero remove "intro"). Aplicado aqui,
+    // antes da pintura, para a foto não piscar; com movimento reduzido ela aparece direto.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('intro');
+      // Última garantia caso o JavaScript não carregue.
+      setTimeout(function () { document.documentElement.classList.remove('intro'); }, 12000);
+    }
+  </script>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Vanderlei Fernandes",
+      "jobTitle": "Desenvolvedor Full Stack",
+      "email": "mailto:vanderleifds.7000@hotmail.com",
+      "sameAs": [
+        "https://github.com/VanderleiFernandesds",
+        "https://www.linkedin.com/in/vanderleifernandesds"
+      ]
+    }
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

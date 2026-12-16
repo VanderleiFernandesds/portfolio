@@ -1,0 +1,6 @@
+node_modules
+dist
+*.local
+
+# Arquivos-fonte de design (não fazem parte do site)
+design-sources
