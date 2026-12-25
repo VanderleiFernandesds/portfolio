@@ -21,6 +21,14 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
     U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
+/* Títulos (h2 e h3). */
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/assets/fonts/space-grotesk-latin.woff2") format("woff2");
+}
 /* Métricas ajustadas para a troca de fonte não deslocar o layout. */
 @font-face {
   font-family: "Geist Fallback";
@@ -92,6 +100,7 @@
 }
 
 @theme inline {
+  --font-display: "Space Grotesk", Geist, "Geist Fallback", sans-serif;
   --font-sans: Geist, "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
 
   --color-ink: var(--stage-ink);
@@ -104,15 +113,6 @@
   --color-muted: var(--muted);
   --color-line: var(--border);
 
-  --animate-portrait-in: portrait-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-/* Só o "from": a animação termina na opacidade ligada à rolagem. */
-@keyframes portrait-in {
-  from {
-    opacity: 0;
-    translate: 0 32px;
-  }
 }
 
 /* ==========================================================================
@@ -121,6 +121,10 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+  }
+  h2,
+  h3 {
+    font-family: var(--font-display);
   }
   body {
     font-family: var(--font-sans);
@@ -258,4 +262,344 @@
   .stroke-word__tip {
     stroke: var(--accent);
   }
+}
+
+/* ==========================================================================
+   Cursor de tinta e spotlight da hero
+   ========================================================================== */
+.spot-base {
+  mask-image: radial-gradient(
+    circle var(--spot-r, 0px) at var(--spot-x, 0px) var(--spot-y, 0px),
+    transparent calc(var(--spot-r, 0px) - 1px),
+    #000 calc(var(--spot-r, 0px) + 1px)
+  );
+}
+/* O gêmeo vai 1px além do original, para não aparecer emenda; com raio 0 fica escondido. */
+.spot-ink {
+  visibility: hidden;
+  mask-image: radial-gradient(
+    circle var(--spot-r, 0px) at var(--spot-x, 0px) var(--spot-y, 0px),
+    #000 calc(var(--spot-r, 0px) + 1px),
+    transparent calc(var(--spot-r, 0px) + 2px)
+  );
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .spot-ink {
+    visibility: visible;
+  }
+}
+.ink-outline {
+  color: var(--accent);
+  filter: url(#ink-outline);
+}
+
+.has-ink-cursor,
+.has-ink-cursor * {
+  cursor: none !important;
+}
+.has-ink-cursor :is(input, textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
+.ink-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ink-cursor > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  opacity: 0;
+}
+.ink-cursor__dot {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--stage-floor);
+  transition: scale 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
+}
+.ink-cursor__ring {
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 1.5px solid var(--accent);
+  scale: 0.2;
+  transition: scale 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s;
+}
+.ink-cursor[data-mode="dot"] .ink-cursor__dot {
+  opacity: 1;
+}
+.ink-cursor[data-mode="link"] .ink-cursor__dot {
+  opacity: 1;
+  scale: 0.5;
+}
+.ink-cursor[data-mode="link"] .ink-cursor__ring {
+  opacity: 1;
+  scale: 1;
+}
+
+/* ==========================================================================
+   Entrada do site: 1) o nome é desenhado; 2) a foto se monta a partir do
+   código; 3) com o fim de html.intro, o que tem .enter entra na ordem do --delay.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  html.intro .enter,
+  html.intro .portrait-photo {
+    opacity: 0;
+  }
+  html:not(.intro) .enter {
+    animation: enter 0.45s var(--delay, 0s) cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+}
+/* Só o "from": termina na posição e opacidade que o elemento já tem. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--from, 16px);
+  }
+}
+
+/* Montagem (1s): o retrato em 0 e 1 sobe de baixo, depois a foto sobe trocando-o.
+   Tudo por recorte, sempre opaco, para o nome atrás não aparecer através dela. */
+html.intro .portrait-photo.assemble-photo {
+  opacity: 1;
+  animation: assemble-photo 1s linear both;
+}
+.assemble-code {
+  animation: assemble-code 1s linear both;
+}
+.assemble-line {
+  position: absolute;
+  inset-inline: 8%;
+  top: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  box-shadow: 0 0 18px 3px color-mix(in srgb, var(--accent) 60%, transparent);
+  animation: assemble-line 1s linear both;
+}
+@keyframes assemble-photo {
+  0%,
+  45% {
+    clip-path: inset(100% 0 0 0);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes assemble-code {
+  0% {
+    clip-path: inset(100% 0 0 0);
+  }
+  45% {
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes assemble-line {
+  0% {
+    top: 100%;
+  }
+  45% {
+    top: 0;
+    opacity: 1;
+  }
+  45.1% {
+    top: 100%;
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    top: 0;
+    opacity: 0;
+  }
+}
+
+/* Informações dos projetos: saem rápido e juntas; entram uma a uma quando o projeto
+   fica ativo (data-active, em Stage.jsx). */
+:is(.project, #contato) .reveal {
+  opacity: 0;
+  transition:
+    opacity 0.2s ease,
+    translate 0.2s ease,
+    scale 0.2s ease,
+    filter 0.2s ease,
+    clip-path 0.2s ease;
+}
+:is(.project, #contato)[data-active] .reveal {
+  opacity: 1;
+  translate: none;
+  scale: 1;
+  filter: none;
+  transition-duration: 0.6s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  /* A espera inicial deixa o projeto anterior terminar de sair. */
+  transition-delay: calc(0.18s + var(--step) * 0.07s);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.project, #contato) .reveal {
+    translate: 0 22px;
+  }
+  :is(.project, #contato) .reveal-side {
+    translate: -28px 0;
+  }
+  :is(.project, #contato) .reveal-title {
+    translate: 0 60%;
+    clip-path: inset(0 0 100% 0);
+  }
+  :is(.project, #contato)[data-active] .reveal-title {
+    clip-path: inset(-10% -10% -20% -10%);
+  }
+  :is(.project, #contato) .reveal-blur {
+    filter: blur(10px);
+  }
+  :is(.project, #contato) .reveal-pop {
+    translate: 0 14px;
+    scale: 0.7;
+  }
+}
+
+/* Menu: desliza da direita, com os itens em cascata. */
+.site-menu {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    translate 0.35s cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+.site-menu[data-open] {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    translate 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s;
+}
+.menu-row {
+  opacity: 0;
+  transition:
+    opacity 0.15s,
+    translate 0.15s;
+}
+.site-menu[data-open] .menu-row {
+  opacity: 1;
+  translate: none;
+  transition:
+    opacity 0.4s ease,
+    translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(0.06s + var(--step) * 0.045s);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-menu {
+    translate: 100% 0;
+  }
+  .site-menu[data-open] {
+    translate: none;
+  }
+  .menu-row {
+    translate: 24px 0;
+  }
+}
+
+/* Botão principal do contato: borda de luz girando. */
+@property --glow-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+.cta-glow {
+  border: 2px solid transparent;
+  color: var(--color-floor);
+  background:
+    linear-gradient(var(--color-ink), var(--color-ink)) padding-box,
+    conic-gradient(from var(--glow-angle), #38bdf8, #1e3fd8, #0a1a5c, #2f7bf0, #38bdf8) border-box;
+  box-shadow: 0 0 34px rgb(47 123 240 / 0.45);
+  transition:
+    translate 0.2s,
+    box-shadow 0.2s;
+}
+.cta-glow:hover {
+  translate: 0 -2px;
+  box-shadow: 0 0 48px rgb(56 189 248 / 0.7);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cta-glow {
+    animation: glow-spin 3s linear infinite;
+  }
+}
+@keyframes glow-spin {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+
+/* Cortina da navegação pelo menu (lib/scroll.js); o cabeçalho (z-60) fica por cima. */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: grid;
+  place-items: center;
+  clip-path: inset(100% 0 0 0);
+  background:
+    radial-gradient(ellipse at 50% 120%, rgb(47 123 240 / 0.45), transparent 60%),
+    var(--color-floor);
+  color: var(--color-accent);
+  font-family: ui-monospace, monospace;
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  letter-spacing: 0.04em;
+}
+
+/* ==========================================================================
+   Botões do cabeçalho: entrada em "pulo", brilho que atravessa e ícones animados
+   ========================================================================== */
+.hbtn {
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--stage-ink), transparent 86%);
+}
+.hbtn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, color-mix(in oklab, var(--stage-ink), transparent 72%) 50%, transparent 65%);
+  translate: -110% 0;
+  pointer-events: none;
+}
+.hbtn:hover,
+.hbtn:focus-visible {
+  translate: 0 -2px;
+  box-shadow: inset 0 0 0 1px var(--accent), 0 8px 24px -8px var(--accent);
+}
+.hbtn-menu > span { transition-property: transform, left, right; transition-duration: 0.3s; }
+.hbtn-menu[aria-expanded='false']:hover > span:first-of-type { left: 30%; }
+.hbtn-menu[aria-expanded='false']:hover > span:last-of-type { right: 30%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.intro) .hbtn.enter {
+    animation: hbtn-in 0.7s var(--delay, 0s) cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+  .hbtn:hover::after,
+  .hbtn:focus-visible::after { translate: 110% 0; transition: translate 0.7s ease; }
+  .hbtn:hover .hbtn-icon { animation: hbtn-roll 0.5s ease; }
+  /* A seta do currículo "cai" de tempos em tempos para chamar atenção. */
+  .hbtn-download { animation: hbtn-drop 2.8s ease-in-out infinite; }
+  .hbtn:hover .hbtn-download { animation-duration: 0.8s; }
+}
+@keyframes hbtn-in { from { opacity: 0; translate: 0 -28px; scale: 0.5; } }
+@keyframes hbtn-roll {
+  45% { translate: 0 -170%; opacity: 0; }
+  46% { translate: 0 170%; opacity: 0; }
+}
+@keyframes hbtn-drop {
+  0%, 60%, 100% { translate: 0 0; }
+  70% { translate: 0 4px; }
+  80% { translate: 0 -2px; }
+  90% { translate: 0 1px; }
 }

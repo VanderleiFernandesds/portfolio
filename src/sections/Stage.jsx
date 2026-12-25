@@ -38,7 +38,11 @@ export function Stage({ isDark }) {
       root.style.setProperty('--p', progress.toFixed(4));
       if (progress === lastProgress) return;
       lastProgress = progress;
-      for (const { element, start, end } of ranged) element.inert = !(progress > start && progress < end);
+      for (const { element, start, end } of ranged) {
+        const active = progress > start && progress < end;
+        element.inert = !active;
+        element.toggleAttribute('data-active', active);
+      }
     };
 
     applyProgress(0);
@@ -87,6 +91,8 @@ export function Stage({ isDark }) {
       density: 1,
       mouseInteraction: false,
       clickEffect: 'none',
+      // Sem o fade de entrada: o fundo já precisa estar pronto quando a tela de carregamento sai.
+      intro: false,
       lightMode: !isDark,
       colors: ['#0a1a5c', '#1e3fd8', '#2f7bf0', '#38bdf8'],
     });
@@ -122,7 +128,7 @@ export function Stage({ isDark }) {
 
         <p
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-[13svh] left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 text-[13px] text-ink/70 opacity-[clamp(0,calc(1-var(--p)*30),1)]"
+          className="enter [--delay:0.55s] [--from:0px] pointer-events-none absolute bottom-[13svh] left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 text-[13px] text-ink/70 opacity-[clamp(0,calc(1-var(--p)*30),1)]"
         >
           Role
           <Icon name="arrow-down" className="size-3.5" />

@@ -29,27 +29,28 @@ export const STACK = [
 ];
 
 // `range` é a faixa de --p em que o projeto aceita foco e clique; `fade` controla a opacidade.
+// `live` vazio esconde o botão "Ver projeto".
 // As capturas mostradas na tela do laptop ficam em laptop-typer.js, na mesma ordem.
 export const PROJECTS = [
   {
     title: 'Pichau Redesign',
     category: 'E-commerce · Redesign',
     description:
-      'Redesign da página inicial da Pichau, com mais destaque para as campanhas, navegação por categorias e uma vitrine pensada para quem monta o setup gamer.',
+      'Conceito independente de redesign de uma loja gamer: campanha em destaque, navegação por objetivo de uso, busca, filtros, favoritos, carrinho e checkout demonstrativo, com temas claro e escuro.',
     tags: ['React', 'Tailwind CSS', 'Vite', 'UI/UX'],
-    repo: '#',
-    live: '#',
+    repo: 'https://github.com/VanderleiFernandesds/pichau-redesign',
+    live: 'https://vanderleifernandesds.github.io/pichau-redesign/',
     range: [0.528, 0.656],
     fade: { in: 0.512, out: 0.672 },
   },
   {
     title: 'Atlas Workspace',
-    category: 'Dashboard · Produtividade',
+    category: 'Full Stack · Gestão de projetos',
     description:
-      'Workspace para equipes acompanharem projetos, tarefas e agenda em um só lugar, com indicadores de produtividade, status das tarefas e calendário de atividades.',
-    tags: ['React', 'Node.js', 'Express', 'MySQL'],
-    repo: '#',
-    live: '#',
+      'Plataforma full stack de gestão de projetos, em desenvolvimento: design system, dashboard com dados demonstrativos, autenticação por sessão e API de workspaces, projetos e tarefas.',
+    tags: ['React', 'TypeScript', 'Node.js', 'PostgreSQL'],
+    repo: 'https://github.com/VanderleiFernandesds/Atlas-Workspace',
+    live: 'https://atlas-workspace-sigma.vercel.app',
     range: [0.656, 0.74],
     fade: { in: 0.64, out: 0.76 },
   },

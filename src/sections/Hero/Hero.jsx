@@ -19,25 +19,25 @@ export function Hero() {
         }
       >
         <h1 className="sr-only">Olá, eu sou Vanderlei Fernandes</h1>
-        <ul aria-label="Áreas de atuação" className="slash-list flex flex-nowrap text-[13px] font-medium tracking-[0.14em] whitespace-nowrap uppercase">
+        <ul aria-label="Áreas de atuação" className="enter [--delay:0.12s] slash-list flex flex-nowrap text-[13px] font-medium tracking-[0.14em] whitespace-nowrap uppercase">
           <li>Full Stack</li>
           <li>Front-End</li>
           <li>UI/UX</li>
         </ul>
         <p
           className={
-            'mt-[clamp(14px,2svh,22px)] text-[clamp(1.75rem,2.4vw,2.7rem)] leading-[1.12] tracking-[-0.03em] text-balance ' +
+            'enter [--delay:0.18s] mt-[clamp(14px,2svh,22px)] text-[clamp(1.75rem,2.4vw,2.7rem)] leading-[1.12] tracking-[-0.03em] text-balance ' +
             "after:mt-[clamp(18px,3.4svh,32px)] after:block after:h-0.5 after:w-14 after:bg-accent after:content-['']"
           }
         >
           Transformo ideias em experiências digitais.
         </p>
         {/* Em telas baixas a coluna não cabe inteira: a descrição fica só para leitores de tela. */}
-        <p className="mt-[clamp(18px,3.4svh,32px)] text-[clamp(15px,1.2vw,18px)] leading-[1.65] text-pretty text-ink/72 light:text-ink/88 desktop:short:sr-only">
+        <p className="enter [--delay:0.24s] mt-[clamp(18px,3.4svh,32px)] text-[clamp(15px,1.2vw,18px)] leading-[1.65] text-pretty text-ink/72 light:text-ink/88 desktop:short:sr-only">
           Desenvolvedor Full Stack com foco em <span className="whitespace-nowrap">Front-End</span> e UI/UX, criando soluções modernas, rápidas e com propósito.
         </p>
         {/* Ancorada pela base: esta linha (24px) fica centralizada com os botões (48px). */}
-        <ul aria-label="Redes sociais" className="slash-list mt-[clamp(20px,5svh,48px)] flex flex-wrap text-base mobile:hidden">
+        <ul aria-label="Redes sociais" className="enter [--delay:0.3s] slash-list mt-[clamp(20px,5svh,48px)] flex flex-wrap text-base mobile:hidden">
           {SOCIAL.map((item) => (
             <li key={item.label}>
               <a href={item.href} target="_blank" rel="noopener" className="pointer-events-auto transition-colors duration-200 hover:text-accent">
@@ -58,13 +58,13 @@ export function Hero() {
           href="#projetos"
           onClick={goTo(0.56)}
           className={
-            'inline-flex h-12 items-center rounded-full border border-ink/28 bg-ink/6 px-6 text-[15px] font-medium text-ink backdrop-blur-md ' +
+            'enter [--delay:0.39s] inline-flex h-12 items-center rounded-full border border-ink/28 bg-ink/6 px-6 text-[15px] font-medium text-ink backdrop-blur-md ' +
             'transition-[background-color,scale] duration-200 hover:bg-ink/14 active:scale-98'
           }
         >
           Ver projetos
         </a>
-        <ArrowButton href="#contato" onClick={goTo(1)} className="h-12 text-[15px] [--pad:24px] [--size:40px]">
+        <ArrowButton href="#contato" onClick={goTo(1)} className="enter [--delay:0.44s] h-12 text-[15px] [--pad:24px] [--size:40px]">
           Fale comigo
         </ArrowButton>
       </div>

@@ -12,6 +12,13 @@ export function Chapter({ id, eyebrow, children, className = '' }) {
   );
 }
 
-export function Eyebrow({ children, className = 'mb-3.5 tracking-[0.16em]' }) {
-  return <span className={`block text-[13px] font-semibold text-accent uppercase ${className}`}>{children}</span>;
+// Etiqueta acima de cada título de seção; o fundo garante a leitura sobre os 0 e 1.
+export function Eyebrow({ children, className = 'mb-3.5' }) {
+  return (
+    <span className={`flex justify-center ${className}`}>
+      <span className="inline-block rounded-full border border-ink/22 bg-floor/55 px-3.5 py-1.5 font-sans text-[13px] leading-normal font-semibold tracking-[0.14em] text-accent uppercase backdrop-blur-md">
+        {children}
+      </span>
+    </span>
+  );
 }

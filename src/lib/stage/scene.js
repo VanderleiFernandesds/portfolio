@@ -23,7 +23,7 @@ const SCREEN_SIZE = { width: 1550, height: 1000 };
 const STREAK_COUNT = 140;
 
 const THEME_SETTINGS = {
-  dark: { environment: 1.15, streaks: 1, shadow: 0 },
+  dark: { environment: 1.15, streaks: 1, shadow: 0.6 },
   light: { environment: 1.15, streaks: 0.9, shadow: 0.42 },
 };
 
@@ -67,7 +67,11 @@ export function mountStage(container, { section, reducedMotion, onFrame }) {
   const laptop = createLaptop(screen.texture, maxAnisotropy, () => (needsRender = true));
   const shadow = createShadow();
   const streaks = createStreaks();
-  scene.add(laptop.group, shadow.mesh, streaks.mesh);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 0.7);
+  keyLight.position.set(-3, 5, 3);
+  const rimLight = new THREE.DirectionalLight(0x5c9dff, 0.9);
+  rimLight.position.set(3, 2.5, -5);
+  scene.add(laptop.group, shadow.mesh, streaks.mesh, keyLight, rimLight);
 
   let theme = THEME_SETTINGS.dark;
   let environment = null;
@@ -105,6 +109,8 @@ export function mountStage(container, { section, reducedMotion, onFrame }) {
   let orbitDistance = 8;
   let screenAnchor = 0.765;
   let targetProgress = 0;
+  let projectsScale = 1;
+  let titleLimit = 0;
   let progress = 0;
   let openAmount = 0;
   let lastOpenAmount = 0;
@@ -135,6 +141,16 @@ export function mountStage(container, { section, reducedMotion, onFrame }) {
     const fit = Math.min(widthShare, (0.53 * height) / (lidRatio * width));
     orbitDistance = LAPTOP.width / (2 * fit * Math.tan(HALF_FOV) * camera.aspect);
     screenAnchor = 0.51 + (0.5 * fit * width * lidRatio) / height;
+
+    // Na fase de projetos (desktop) o laptop encolhe o necessário para não passar por baixo do
+    // título nem invadir a coluna do texto.
+    const title = document.getElementById('projetos-titulo');
+    const titleBottom = title ? title.offsetTop + title.offsetHeight : 0;
+    const lidHeight = fit * width * lidRatio;
+    const room = screenAnchor * height - (titleBottom + 24);
+    projectsScale = width > 900 ? clamp(Math.min(room / lidHeight, 0.43 / fit), 0.6, 1) : 1;
+    // No celular, o topo da tampa não passa desta linha (logo abaixo do título da seção).
+    titleLimit = width <= 640 ? titleBottom + 14 : 0;
     needsRender = true;
   }
 
@@ -149,6 +165,13 @@ export function mountStage(container, { section, reducedMotion, onFrame }) {
     const rect = section.getBoundingClientRect();
     const range = Math.max(section.offsetHeight - height, 1);
     targetProgress = clamp(-rect.top, 0, range) / range;
+  }
+
+  // Salto pelo menu (lib/scroll.js): assume o novo ponto na hora, sem suavizar.
+  function snap() {
+    readScroll();
+    progress = targetProgress;
+    needsRender = true;
   }
 
   function frame(time) {
@@ -207,7 +230,9 @@ export function mountStage(container, { section, reducedMotion, onFrame }) {
     const shortScreen = clamp((820 - height) / 180);
     const projectsLift = 0.15 * projectsPhase;
     const elevation = deg(lerp(4.3, 17.5, openAmount));
-    const distance = orbitDistance * lerp(1.25, 1, openAmount) * (1 + 0.1 * turned) * (1 + 0.6 * shortScreen * projectsPhase);
+    const shrink = lerp(1, 1 / projectsScale, smoothstep(0.44, 0.52, p) * (1 - smoothstep(0.74, 0.8, p)));
+    const distance =
+      orbitDistance * lerp(1.25, 1, openAmount) * (1 + 0.1 * turned) * (1 + (width <= 640 ? 0.95 : 0.6) * shortScreen * projectsPhase) * shrink;
     const anchor = lerp(lerp(0.935, screenAnchor, openAmount), 0.5, turned) - projectsLift;
     camera.position.set(
       0,
@@ -219,6 +244,19 @@ export function mountStage(container, { section, reducedMotion, onFrame }) {
     const tilt = Math.atan((anchor - 0.5) * 2 * Math.tan(HALF_FOV));
     camera.rotation.set(tilt - elevation, 0, 0);
     camera.updateMatrixWorld();
+
+    // Celular: nas seções com título no alto (stack e projetos), desce o laptop o quanto
+    // ele estiver invadindo o título.
+    const titlePhase = smoothstep(0.24, 0.31, p) * (1 - smoothstep(0.76, 0.82, p));
+    if (titleLimit && titlePhase > 0) {
+      const top = toScreen(laptop.lid.localToWorld(probe.copy(LID_TOP)), projected).y;
+      const push = Math.max(titleLimit - top, 0) * titlePhase;
+      if (push > 0) {
+        const lowered = Math.atan((anchor + push / height - 0.5) * 2 * Math.tan(HALF_FOV));
+        camera.rotation.set(lowered - elevation, 0, 0);
+        camera.updateMatrixWorld();
+      }
+    }
 
     // Posições projetadas que o CSS usa para alinhar elementos HTML à tampa.
     const lidTop = toScreen(laptop.lid.localToWorld(probe.copy(LID_TOP)), projected).clone();
@@ -290,6 +328,7 @@ export function mountStage(container, { section, reducedMotion, onFrame }) {
   visibilityObserver.observe(section);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', updateLoop);
+  window.addEventListener('stage:jump', snap);
 
   return {
     screen: {
@@ -304,6 +343,7 @@ export function mountStage(container, { section, reducedMotion, onFrame }) {
     dispose() {
       cancelAnimationFrame(frameId);
       cancelAnimationFrame(resizeFrame);
+      window.removeEventListener('stage:jump', snap);
       frameId = 0;
       isVisible = false;
       resizeObserver.disconnect();
@@ -362,25 +402,52 @@ function createLaptop(screenTexture, maxAnisotropy, onLoad) {
       aoMap: orm,
       roughnessMap: orm,
       metalnessMap: orm,
-      roughness: 1,
+      roughness: 0.9,
       metalness: 1,
-      // Metal com reflexo contido: cinza-espacial escuro, como no render de referência do modelo.
-      envMapIntensity: 0.3,
+      // Alumínio cinza-espacial: reflete o estúdio o bastante para as quinas pegarem luz.
+      envMapIntensity: 0.55,
     }),
     screen: new THREE.MeshStandardMaterial({
       color: 0x000000,
       metalness: 0,
-      roughness: 1,
+      // Vidro polido sobre o painel: reflete de leve o estúdio.
+      roughness: 0.08,
       emissive: 0xffffff,
       emissiveMap: screenTexture,
       emissiveIntensity: 1,
-      envMapIntensity: 0,
+      envMapIntensity: 0.22,
       toneMapped: false,
       polygonOffset: true,
       polygonOffsetFactor: -4,
       polygonOffsetUnits: -16,
     }),
   };
+
+  // As luzes diretas não deixam um ponto no vidro; só o estúdio e o reflexo diagonal aparecem.
+  materials.screen.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_fragment_end>',
+      '#include <lights_fragment_end>\nreflectedLight.directSpecular = vec3(0.0);',
+    );
+  };
+
+  // Reflexo diagonal no vidro da tela.
+  const glare = new THREE.MeshBasicMaterial({
+    map: createGlareTexture(),
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -6,
+    polygonOffsetUnits: -24,
+  });
+
+  // Luz que a tela joga sobre o teclado; a força acompanha a abertura da tampa.
+  const screenLight = new THREE.PointLight(0xaecbff, 0, 3.2, 2);
+  // Logo à frente da tela (o lado dela é o -y da tampa).
+  screenLight.position.set(0, -0.35, LID_DEPTH * 0.45);
+  lid.add(screenLight);
 
   fetch('/assets/3d/macbook-air/model.json')
     .then((response) => {
@@ -394,13 +461,15 @@ function createLaptop(screenTexture, maxAnisotropy, onLoad) {
         geometry.setAttribute('normal', new THREE.BufferAttribute(decodeFloats(part.n), 3));
         geometry.setAttribute('uv', new THREE.BufferAttribute(decodeFloats(part.uv), 2));
         if (part.i) geometry.setIndex(new THREE.BufferAttribute(decodeBytes(part.i, Uint32Array), 1));
-        (part.part === 'lid' ? lid : group).add(new THREE.Mesh(geometry, materials[part.mat]));
+        const parent = part.part === 'lid' ? lid : group;
+        parent.add(new THREE.Mesh(geometry, materials[part.mat]));
+        if (part.mat === 'screen') parent.add(new THREE.Mesh(geometry, glare));
       }
       onLoad();
     })
     .catch((error) => console.error('Falha ao carregar o modelo do laptop.', error));
 
-  lid.add(createStickers(maxAnisotropy, onLoad));
+  lid.add(createLidFinish(maxAnisotropy), createStickers(maxAnisotropy, onLoad));
 
   return {
     group,
@@ -409,34 +478,135 @@ function createLaptop(screenTexture, maxAnisotropy, onLoad) {
     setEnvironment(texture) {
       materials.pbr.envMap = texture;
       materials.pbr.needsUpdate = true;
+      materials.screen.envMap = texture;
+      materials.screen.needsUpdate = true;
     },
     setLidAngle(angle) {
       lid.rotation.x = LID_REST - angle;
+      screenLight.intensity = 1.6 * smoothstep(0.35, 1.4, angle);
       group.updateMatrixWorld(true);
     },
   };
 }
 
-/** Adesivos das tecnologias colados na parte de trás da tampa. */
+function createGlareTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 320;
+  const context = canvas.getContext('2d');
+  const gradient = context.createLinearGradient(0, 0, canvas.width, canvas.height);
+  gradient.addColorStop(0, 'rgb(255 255 255 / 0.11)');
+  gradient.addColorStop(0.36, 'rgb(255 255 255 / 0.04)');
+  gradient.addColorStop(0.365, 'rgb(255 255 255 / 0)');
+  gradient.addColorStop(1, 'rgb(255 255 255 / 0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+/** Adesivos das tecnologias colados na parte de trás da tampa: vinil brilhante com sombra. */
 function createStickers(maxAnisotropy, onLoad) {
-  const texture = new THREE.TextureLoader().load('/assets/img/adesivos.webp', onLoad);
+  const canvas = document.createElement('canvas');
+  canvas.width = 2400;
+  canvas.height = 1560;
+  const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = maxAnisotropy;
 
-  const width = 2.85;
-  const height = (width * 1560) / 2400;
-  const material = new THREE.MeshStandardMaterial({
+  const image = new Image();
+  image.onload = () => {
+    // Apaga três riscos soltos que vieram na imagem dos adesivos.
+    const clean = document.createElement('canvas');
+    clean.width = canvas.width;
+    clean.height = canvas.height;
+    const cleaner = clean.getContext('2d');
+    cleaner.drawImage(image, 0, 0, canvas.width, canvas.height);
+    cleaner.clearRect(2046, 205, 24, 105);
+    cleaner.clearRect(1158, 1132, 44, 16);
+    cleaner.clearRect(1538, 1154, 28, 16);
+
+    const context = canvas.getContext('2d');
+    context.shadowColor = 'rgb(0 0 0 / 0.75)';
+    context.shadowBlur = 16;
+    context.shadowOffsetY = 11;
+    context.drawImage(clean, 0, 0);
+    texture.needsUpdate = true;
+    onLoad();
+  };
+  image.src = '/assets/img/adesivos.webp';
+
+  const material = new THREE.MeshPhysicalMaterial({
     map: texture,
     transparent: true,
-    roughness: 0.5,
+    roughness: 0.75,
     metalness: 0,
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.35,
+    // Pouco reflexo: com a tampa fechada a vista é rasante e o vinil ficaria branco.
+    specularIntensity: 0.15,
     polygonOffset: true,
-    polygonOffsetFactor: -2,
+    polygonOffsetFactor: -4,
     depthWrite: false,
   });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
+  const width = 2.85;
+  const height = (width * canvas.height) / canvas.width;
+  return onLidBack(new THREE.Mesh(new THREE.PlaneGeometry(width, height), material), 0.0585);
+}
+
+/** Acabamento da tampa: riscos finos do alumínio escovado e uma faixa de luz na diagonal. */
+function createLidFinish(maxAnisotropy) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1500;
+  canvas.height = 1000;
+  const context = canvas.getContext('2d');
+  const { width, height } = canvas;
+
+  // Recorte com os cantos arredondados da tampa.
+  context.beginPath();
+  context.roundRect(6, 6, width - 12, height - 12, (LAPTOP.cornerRadius / LAPTOP.width) * width);
+  context.clip();
+
+  const sheen = context.createLinearGradient(0, 0, width, height);
+  sheen.addColorStop(0, 'rgb(150 185 255 / 0.2)');
+  sheen.addColorStop(0.3, 'rgb(255 255 255 / 0.03)');
+  sheen.addColorStop(0.47, 'rgb(255 255 255 / 0.13)');
+  sheen.addColorStop(0.62, 'rgb(255 255 255 / 0.01)');
+  sheen.addColorStop(1, 'rgb(90 140 255 / 0.1)');
+  context.fillStyle = sheen;
+  context.fillRect(0, 0, width, height);
+
+  // Sorteio determinístico para os riscos serem sempre os mesmos.
+  const noise = (n) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
+  for (let y = 0; y < height; y += 2) {
+    context.fillStyle = `rgb(255 255 255 / ${noise(y) * 0.035})`;
+    context.fillRect(0, y, width, 1);
+  }
+
+  // Quina de cima pegando luz.
+  context.fillStyle = 'rgb(190 215 255 / 0.45)';
+  context.fillRect(0, 6, width, 3);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = maxAnisotropy;
+  const material = new THREE.MeshBasicMaterial({
+    map: texture,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+  });
+  return onLidBack(new THREE.Mesh(new THREE.PlaneGeometry(LAPTOP.width, LID_DEPTH), material), 0.0575);
+}
+
+/** Deita um plano sobre as costas da tampa, com o topo da textura para cima quando ela está aberta. */
+function onLidBack(mesh, y) {
   mesh.rotation.set(-Math.PI / 2, 0, Math.PI);
-  mesh.position.set(0, 0.058, LID_DEPTH / 2);
+  mesh.position.set(0, y, LID_DEPTH / 2);
   return mesh;
 }
 

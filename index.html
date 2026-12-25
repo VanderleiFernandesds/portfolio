@@ -18,6 +18,9 @@
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 
+  <!-- Recarregar sempre volta ao início: sem isso o navegador restaura a rolagem no meio da cena. -->
+  <script>history.scrollRestoration = 'manual';</script>
+
   <!-- Aplica o tema salvo antes da pintura para evitar o flash do tema errado. -->
   <script>
     try {
@@ -28,8 +31,13 @@
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.classList.add('intro');
       // Última garantia caso o JavaScript não carregue.
-      setTimeout(function () { document.documentElement.classList.remove('intro'); }, 12000);
+      setTimeout(function () { document.documentElement.classList.remove('intro'); }, 20000);
     }
+    // A tela de carregamento aparece uma vez por aba: sessionStorage sobrevive ao recarregar,
+    // mas começa vazio em uma aba nova.
+    try {
+      if (sessionStorage.getItem('preloaded')) document.documentElement.classList.add('preloaded');
+    } catch (e) {}
   </script>
 
   <script type="application/ld+json">
@@ -45,8 +53,76 @@
       ]
     }
   </script>
+  <!-- Tela de carregamento: fica no HTML para aparecer antes do JavaScript. -->
+  <link rel="preload" href="/assets/fonts/orbitron-900.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: Orbitron; font-weight: 900; src: url("/assets/fonts/orbitron-900.woff2") format("woff2"); }
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-content: center;
+    }
+    /* O mesmo fundo de 0 e 1 do site, em imagem para aparecer antes do JavaScript. */
+    #preloader .bg { position: absolute; inset: 0; background: #f6f6f3 url("/assets/img/fundo-light-wide.webp") top center / cover; }
+    html.dark #preloader .bg { background: #02040a url("/assets/img/fundo-dark-wide.webp") top center / cover; }
+    @media (max-aspect-ratio: 3/4) {
+      #preloader .bg { background-image: url("/assets/img/fundo-light-tall.webp"); }
+      html.dark #preloader .bg { background-image: url("/assets/img/fundo-dark-tall.webp"); }
+    }
+    html.preloaded #preloader { display: none; }
+    /* A caixa tem as proporções do logo inteiro, para poder encaixar no do cabeçalho. */
+    #preloader .mark { --w: min(88vw, 440px); position: relative; width: var(--w); aspect-ratio: 960 / 210; transform-origin: top left; }
+    #preloader .layer { position: absolute; inset: 0; }
+    #preloader img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #preloader .vf { clip-path: polygon(0 0, 27.7% 0, 27.7% 43%, 26% 43%, 26% 100%, 0 100%); }
+    #preloader .name { clip-path: inset(0 100% 0 0); }
+    #preloader .name img { clip-path: polygon(27.7% 0, 100% 0, 100% 100%, 26% 100%, 26% 43%, 27.7% 43%); }
+    #preloader .text {
+      position: absolute; top: 0; bottom: 0; left: 31%; display: flex; align-items: center;
+      font: 900 calc(var(--w) * 0.078)/1 Orbitron, system-ui, sans-serif; white-space: nowrap; color: #0b0d12;
+    }
+    html.dark #preloader .text { color: #fff; }
+    /* Entrada em CSS: roda mesmo com o JavaScript ocupado montando a página. */
+    #preloader .text { animation: preloader-text 0.5s ease both; }
+    @keyframes preloader-text { from { opacity: 0; translate: 0 40%; } }
+    @media (prefers-reduced-motion: reduce) { #preloader .text { animation: none; } }
+    html:not(.dark) #preloader img { filter: invert(1); }
+    #preloader .ghost { opacity: 0.2; }
+    #preloader .fill { clip-path: inset(0 calc(100% - var(--load, 0%)) 0 0); transition: clip-path 0.4s ease; }
+    /* Enquanto isso o logo do cabeçalho espera o outro chegar. */
+    html.preloading .site-logo { visibility: hidden; }
+    /* Só o fundo animado do site fica visível por trás da tela de carregamento. */
+    html.covered #root > :not(main),
+    html.covered #stage > div > :not(:first-child),
+    html.covered #stage > div > :first-child > :not(.stage-ascii) { opacity: 0 !important; }
+  </style>
+  <noscript><style>#preloader { display: none; }</style></noscript>
+  <script>
+    // Última garantia caso o JavaScript não carregue.
+    setTimeout(function () { var el = document.getElementById('preloader'); if (el) el.remove(); document.documentElement.classList.remove('preloading', 'covered'); }, 15000);
+  </script>
 </head>
 <body>
+  <script>
+    if (!document.documentElement.classList.contains('preloaded')) {
+      document.documentElement.classList.add('preloading', 'covered');
+    }
+  </script>
+  <div id="preloader" role="status" aria-label="Bem-vindo. Carregando">
+    <div class="bg"></div>
+    <div class="mark" aria-hidden="true">
+      <div class="layer ghost">
+        <img class="vf" src="/assets/img/logo-vanderlei-fernandes.png" alt="">
+      </div>
+      <div class="layer fill">
+        <img class="vf" src="/assets/img/logo-vanderlei-fernandes.png" alt="">
+      </div>
+      <span class="text">BEM-VINDO</span>
+      <div class="layer name"><img src="/assets/img/logo-vanderlei-fernandes.png" alt=""></div>
+    </div>
+  </div>
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>

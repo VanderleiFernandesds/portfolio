@@ -101,7 +101,9 @@ vec3 horizon(vec2 p, float time, out float order) {
   float spread = length((p - sun) / vec2(0.95 * span, 0.75));
   float sky = mix(0.55, 1.0, smoothstep(0.2, 0.95, spread));
   order = clamp(edge * 1.3, 0.0, 1.0);
-  return vec3(rim, sky, smoothstep(0.18, 0.62, edge));
+  // O arco e o céu clareiam em direção às bordas; sem esta máscara surge um halo claro nas laterais.
+  float sides = 1.0 - smoothstep(0.35, 1.0, abs(x));
+  return vec3(rim * sides, sky * sides, smoothstep(0.18, 0.62, edge));
 }
 
 vec3 pinch(vec2 p, float time, out float order) {
@@ -682,6 +684,8 @@ export function mountGradientAscii(container, props) {
       gl.uniform1f(cu.uGrain, s.grain);
       gl.uniform1f(cu.uFrame, frameSeed);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // Avisa a tela de carregamento que o fundo já está na tela.
+      if (atlas) canvas.dataset.drawn = '';
     };
 
     const resize = () => {

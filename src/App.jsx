@@ -1,6 +1,7 @@
 import { Header } from './components/layout/Header.jsx';
 import { Footer } from './components/layout/Footer.jsx';
 import { ThemeToggle } from './components/layout/ThemeToggle.jsx';
+import { InkCursor } from './components/effects/InkCursor.jsx';
 import { Stage } from './sections/Stage.jsx';
 import { useTheme } from './hooks/useTheme.js';
 
@@ -21,6 +22,7 @@ export default function App() {
       </main>
       <Footer />
       <ThemeToggle isDark={isDark} onToggle={toggleTheme} />
+      <InkCursor />
     </>
   );
 }
