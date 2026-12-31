@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n.js';
 import { Icon } from '../ui/Icon.jsx';
 
 // Rodapé fixo que aparece no fim da cena (contato). O laptop fechado fica entre os dois
@@ -14,7 +15,7 @@ export function Footer() {
     >
       <div className="text-sm leading-[1.6] desktop:max-w-[calc(26vw-var(--gutter))] laptop-row:max-w-none">
         © 2026 · Vanderlei Fernandes
-        <span className="block text-ink/60">Desenvolvido com React, Tailwind CSS e Three.js.</span>
+        <span className="block text-ink/60">{tr('Desenvolvido com React, Tailwind CSS e Three.js.', 'Built with React, Tailwind CSS and Three.js.')}</span>
       </div>
       <div
         className={
@@ -24,7 +25,7 @@ export function Footer() {
         }
       >
         <Icon name="coffee" className="size-[22px]" />
-        Código, ideias e atenção aos detalhes.
+        {tr('Código, ideias e atenção aos detalhes.', 'Code, ideas and attention to detail.')}
       </div>
     </footer>
   );

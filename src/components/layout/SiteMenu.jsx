@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../ui/Icon.jsx';
 import { useScramble } from '../ui/Scramble.jsx';
+import { tr } from '../../lib/i18n.js';
 import { LINKS, MENU_ITEMS } from '../../data/content.js';
 
 // O início não entra no menu: o logo do cabeçalho já leva ao topo.
@@ -85,7 +86,7 @@ export function SiteMenu({ isOpen, onSelect, menuRef }) {
 }
 
 function MenuItem({ item, index, isCurrent, isActive, onActivate, onClick }) {
-  const [label, scramble] = useScramble(item.label);
+  const [label, scramble] = useScramble(tr(item.label));
   const activate = () => {
     onActivate();
     scramble();

@@ -293,55 +293,6 @@
   filter: url(#ink-outline);
 }
 
-.has-ink-cursor,
-.has-ink-cursor * {
-  cursor: none !important;
-}
-.has-ink-cursor :is(input, textarea, [contenteditable="true"]) {
-  cursor: text !important;
-}
-.ink-cursor {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  overflow: hidden;
-  pointer-events: none;
-}
-.ink-cursor > div {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border-radius: 50%;
-  opacity: 0;
-}
-.ink-cursor__dot {
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  background: var(--accent);
-  box-shadow: 0 0 0 2px var(--stage-floor);
-  transition: scale 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
-}
-.ink-cursor__ring {
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
-  border: 1.5px solid var(--accent);
-  scale: 0.2;
-  transition: scale 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s;
-}
-.ink-cursor[data-mode="dot"] .ink-cursor__dot {
-  opacity: 1;
-}
-.ink-cursor[data-mode="link"] .ink-cursor__dot {
-  opacity: 1;
-  scale: 0.5;
-}
-.ink-cursor[data-mode="link"] .ink-cursor__ring {
-  opacity: 1;
-  scale: 1;
-}
-
 /* ==========================================================================
    Entrada do site: 1) o nome é desenhado; 2) a foto se monta a partir do
    código; 3) com o fim de html.intro, o que tem .enter entra na ordem do --delay.
@@ -540,20 +491,51 @@ html.intro .portrait-photo.assemble-photo {
 }
 
 /* Cortina da navegação pelo menu (lib/scroll.js); o cabeçalho (z-60) fica por cima. */
+@property --hole {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+/* Transição entre seções: acima do menu e do cabeçalho. */
 .curtain {
   position: fixed;
   inset: 0;
-  z-index: 55;
-  display: grid;
-  place-items: center;
-  clip-path: inset(100% 0 0 0);
+  z-index: 70;
+  mask-image: radial-gradient(circle at center, transparent var(--hole), #000 calc(var(--hole) + 1px));
+}
+.curtain__wave,
+.curtain__floor {
+  position: absolute;
+  inset: 0;
+}
+.curtain__wave {
+  background: var(--color-accent);
+}
+.curtain__floor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
   background:
     radial-gradient(ellipse at 50% 120%, rgb(47 123 240 / 0.45), transparent 60%),
     var(--color-floor);
+  color: var(--color-ink);
+}
+.curtain__number {
   color: var(--color-accent);
   font-family: ui-monospace, monospace;
-  font-size: clamp(1.25rem, 3vw, 2rem);
-  letter-spacing: 0.04em;
+  font-size: 1rem;
+}
+/* O recorte esconde as letras antes de elas subirem. */
+.curtain__title {
+  display: flex;
+  overflow: hidden;
+  padding: 0 0.1em 0.1em;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 11vw, 9rem);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
 }
 
 /* ==========================================================================

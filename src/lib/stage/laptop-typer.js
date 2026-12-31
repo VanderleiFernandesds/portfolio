@@ -1,3 +1,6 @@
+import { ABOUT } from '../../data/content.js';
+import { getLang, tr } from '../i18n.js';
+
 /* Texto da tela do laptop na fase "Sobre mim": as palavras aparecem apagadas e acendem
    uma a uma conforme a rolagem (mesma ideia do MagicText). Na fase de projetos a mesma
    tela passa a mostrar as capturas dos sites. */
@@ -7,20 +10,20 @@
  * @param {() => number} getProgress Progresso atual da rolagem (0 a 1).
  */
 export function startLaptopTyper(screen, getProgress) {
-  var TEXT = 'Sou desenvolvedor Full Stack com foco em Front-End e UI/UX, formado em Análise e Desenvolvimento de Sistemas (UNICID). Gosto de transformar ideias em experiências digitais, unindo código, design e performance para criar soluções modernas, intuitivas e com propósito.' +
-    '\n\n' +
-    'Meus diferenciais são o cuidado com UI/UX e performance, a visão completa de Front-End e Back-End e a evolução constante.';
-
   // Palavras na ordem de leitura; quebra de parágrafo vira um item próprio.
-  var WORDS = [];
-  (function () {
-    var re = /\n+|\S+/g, m, order = 0;
-    while ((m = re.exec(TEXT))) {
+  // Refeitas quando o idioma muda.
+  var WORDS = [], COUNT = 0, wordsLang;
+  function setWords() {
+    if (wordsLang === getLang()) return;
+    wordsLang = getLang();
+    var re = /\n+|\S+/g, text = tr(ABOUT).join('\n\n'), m;
+    WORDS = [];
+    COUNT = 0;
+    while ((m = re.exec(text))) {
       if (m[0][0] === '\n') WORDS.push({ brk: true });
-      else WORDS.push({ text: m[0], order: order++ });
+      else WORDS.push({ text: m[0], order: COUNT++ });
     }
-  })();
-  var COUNT = WORDS.filter(function (w) { return !w.brk; }).length;
+  }
   // Faixa da rolagem em que o texto acende: começa com a tela já visível e termina antes
   // de ela escurecer para o giro do laptop (0.236).
   var REVEAL_FROM = 0.11, REVEAL_TO = 0.225, DIM = 0.2;
@@ -39,6 +42,7 @@ export function startLaptopTyper(screen, getProgress) {
     SIZE = narrow ? 57 : 46;
     LINE = SIZE * (narrow ? 1.36 : 1.5);
   }
+  var PARAGRAPH = 1.6;               // salto entre parágrafos, em linhas
   setLayout();
 
   var PROJECTS = ['/assets/img/projetos/projeto-1.webp', '/assets/img/projetos/projeto-2.webp'].map(function (src) { var im = new Image(); im.decoding = 'async'; im.src = src; return im; });
@@ -73,9 +77,9 @@ export function startLaptopTyper(screen, getProgress) {
     ctx.fillStyle = 'rgba(10,12,18,.72)'; ctx.fillRect(0, 0, LW, 30);
     ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.font = '600 15px ' + family; ctx.textBaseline = 'middle';
     ctx.fillText('\u25CF', 18, 15);
-    ctx.font = '600 15px ' + family; ctx.fillText('Navegador', 44, 15);
+    ctx.font = '600 15px ' + family; ctx.fillText(tr('Navegador', 'Browser'), 44, 15);
     ctx.font = '400 15px ' + family; ctx.fillStyle = 'rgba(255,255,255,.8)';
-    var mx = 134; ['Arquivo', 'Editar', 'Visualizar', 'Janela', 'Ajuda'].forEach(function (m) { ctx.fillText(m, mx, 15); mx += ctx.measureText(m).width + 22; });
+    var mx = 44 + ctx.measureText(tr('Navegador', 'Browser')).width + 26; tr({ pt: ['Arquivo', 'Editar', 'Visualizar', 'Janela', 'Ajuda'], en: ['File', 'Edit', 'View', 'Window', 'Help'] }).forEach(function (m) { ctx.fillText(m, mx, 15); mx += ctx.measureText(m).width + 22; });
     var d = new Date(), hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
     ctx.textAlign = 'right'; ctx.fillText(hh + ':' + mm, LW - 18, 15); ctx.textAlign = 'left';
     // janela do navegador
@@ -99,6 +103,24 @@ export function startLaptopTyper(screen, getProgress) {
     ctx.restore();
   }
 
+  // Diminui a letra até o texto inteiro caber na altura da tela (depende do idioma e da largura).
+  function fitText(ctx, family) {
+    var ratio = LINE / SIZE;
+    for (;;) {
+      ctx.font = '500 ' + SIZE + 'px ' + family;
+      var space = ctx.measureText(' ').width, x = 0, lines = 0;
+      for (var n = 0; n < WORDS.length; n++) {
+        if (WORDS[n].brk) { lines += PARAGRAPH; x = 0; continue; }
+        var width = ctx.measureText(WORDS[n].text).width;
+        if (x > 0 && x + width > MAXW) { lines++; x = 0; }
+        x += width + space;
+      }
+      if (PAD_Y + SIZE + lines * LINE <= LH - PAD_Y / 2 || SIZE <= 24) return;
+      SIZE -= 1;
+      LINE = SIZE * ratio;
+    }
+  }
+
   function render(scr) {
     var cv = scr.canvas, ctx = cv.getContext('2d');
     if (!ctx) return;
@@ -115,14 +137,15 @@ export function startLaptopTyper(screen, getProgress) {
 
     // Quebra as palavras em linhas e acende cada uma no seu trecho da rolagem.
     setLayout();
-    ctx.font = '500 ' + SIZE + 'px ' + family;
+    setWords();
+    fitText(ctx, family);
     var pv = getProgress();
     var lit = clamp01((pv - REVEAL_FROM) / (REVEAL_TO - REVEAL_FROM)) * COUNT;
     var space = ctx.measureText(' ').width;
     var x = PAD_X, line = 0;
     for (var n = 0; n < WORDS.length; n++) {
       var w = WORDS[n];
-      if (w.brk) { line += 2; x = PAD_X; continue; }
+      if (w.brk) { line += PARAGRAPH; x = PAD_X; continue; }
       var ww = ctx.measureText(w.text).width;
       if (x > PAD_X && x + ww > PAD_X + MAXW) { line++; x = PAD_X; }
       var a = DIM + (1 - DIM) * clamp01(lit - w.order);

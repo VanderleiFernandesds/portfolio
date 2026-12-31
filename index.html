@@ -123,6 +123,16 @@
       <div class="layer name"><img src="/assets/img/logo-vanderlei-fernandes.png" alt=""></div>
     </div>
   </div>
+  <script>
+    // Tela de carregamento no idioma salvo.
+    try {
+      if (localStorage.getItem('lang') === 'en') {
+        document.documentElement.lang = 'en';
+        document.getElementById('preloader').setAttribute('aria-label', 'Welcome. Loading');
+        document.querySelector('#preloader .text').textContent = 'WELCOME';
+      }
+    } catch (e) {}
+  </script>
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>

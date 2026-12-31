@@ -81,7 +81,7 @@ export function HeroBackdrop({ reducedMotion }) {
   // O retrato aparece duas vezes (original e versão em tinta), com as mesmas classes.
   const frame =
     'hero-fade pointer-events-none absolute top-[74svh] left-1/2 aspect-[1223/1286] w-[min(68svh,90vw)] [transform:translate(-50%,-100%)] ' +
-    'mobile:w-[min(68svh,90vw,calc((74svh-190px)/1.052))]';
+    'mobile:top-[56svh] mobile:w-[min(90vw,calc((56svh-76px)/1.052))]';
   const portrait = `${frame} bg-[url(/assets/img/retrato-fade.webp)] bg-contain bg-bottom bg-no-repeat`;
 
   return (

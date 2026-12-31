@@ -1,6 +1,7 @@
 import { ArrowButton } from '../../components/ui/ArrowButton.jsx';
 import { Chapter } from '../../components/ui/Chapter.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
+import { tr } from '../../lib/i18n.js';
 import { PROJECTS } from '../../data/content.js';
 
 // No desktop o projeto fica à direita do laptop; no mobile o laptop sobe (scene.js) e o
@@ -8,8 +9,8 @@ import { PROJECTS } from '../../data/content.js';
 export function Projects() {
   return (
     <section id="projetos" aria-labelledby="projetos-titulo">
-      <Chapter id="projetos-titulo" eyebrow="03 · Projetos" className="top-[8svh] [--in:0.504] [--out:0.76]">
-        Projetos que saíram do papel
+      <Chapter id="projetos-titulo" eyebrow={tr('03 · Projetos', '03 · Projects')} className="top-[8svh] [--in:0.504] [--out:0.76]">
+        {tr('Projetos que saíram do papel', 'Ideas turned into projects')}
       </Chapter>
 
       <div
@@ -38,13 +39,13 @@ function Project({ project, index, total }) {
     >
       <div style={step(0)} className="reveal text-sm tracking-[0.08em] text-ink/55 mobile:text-xs mobile:short:hidden">{position}</div>
       <div style={step(1)} className="reveal reveal-side mt-[18px] text-[13px] font-semibold tracking-[0.1em] text-accent uppercase mobile:mt-2 mobile:text-xs mobile:short:mt-0">
-        {project.category}
+        {tr(project.category)}
       </div>
       <h3 style={step(2)} className="reveal reveal-title mt-2.5 text-[clamp(2rem,3.2vw,3.4rem)] leading-[1.05] font-normal tracking-[-0.04em] mobile:mt-1.5 mobile:text-[clamp(1.6rem,7vw,2.2rem)]">
         {project.title}
       </h3>
       <p style={step(3)} className="reveal reveal-blur mt-[18px] text-base leading-[1.65] text-pretty text-ink/78 light:text-ink/88 mobile:mx-auto mobile:mt-2.5 mobile:max-w-[34rem] mobile:text-sm mobile:leading-normal">
-        {project.description}
+        {tr(project.description)}
       </p>
       <ul className="mt-[22px] flex flex-wrap gap-2 mobile:mt-3 mobile:justify-center mobile:gap-1.5">
         {project.tags.map((tag, i) => (
@@ -74,7 +75,7 @@ function Project({ project, index, total }) {
           iconClassName="size-[1.15em]"
           className="h-[2.6em] [--pad:1.3em] [--size:calc(2.6em-8px)] mobile:min-h-11 mobile:[--size:36px]"
         >
-          Ver projeto
+          {tr('Ver projeto', 'View project')}
         </ArrowButton>
         )}
       </div>

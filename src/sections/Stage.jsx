@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { mountStage } from '../lib/stage/scene.js';
 import { startLaptopTyper } from '../lib/stage/laptop-typer.js';
 import { mountGradientAscii } from '../lib/stage/gradient-ascii.js';
+import { tr } from '../lib/i18n.js';
 import { Icon } from '../components/ui/Icon.jsx';
 import { HeroBackdrop } from './Hero/HeroBackdrop.jsx';
 import { Hero } from './Hero/Hero.jsx';
@@ -106,7 +107,7 @@ export function Stage({ isDark }) {
     <section
       id="stage"
       ref={stageRef}
-      aria-label="Portfólio"
+      aria-label={tr('Portfólio', 'Portfolio')}
       className={
         'relative h-[600svh] bg-floor text-ink ' +
         // Tamanho e posição do nome gigante da hero. O limite em svh mantém o fim de
@@ -128,11 +129,11 @@ export function Stage({ isDark }) {
 
         <p
           aria-hidden="true"
-          className="enter [--delay:0.55s] [--from:0px] pointer-events-none absolute bottom-[13svh] left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 text-[13px] text-ink/70 opacity-[clamp(0,calc(1-var(--p)*30),1)]"
+          className="enter [--delay:0.55s] [--from:0px] pointer-events-none absolute bottom-[13svh] left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 text-[13px] text-ink/70 opacity-[clamp(0,calc(1-var(--p)*30),1)] mobile:bottom-[8.5svh] mobile:whitespace-nowrap"
         >
-          Role
+          {tr('Role', 'Scroll')}
           <Icon name="arrow-down" className="size-3.5" />
-          para explorar
+          {tr('para explorar', 'to explore')}
         </p>
 
         <About />

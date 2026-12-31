@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../ui/Icon.jsx';
 import { LINKS } from '../../data/content.js';
+import { tr } from '../../lib/i18n.js';
+import { LangToggle } from './LangToggle.jsx';
 import { scrollToProgress } from '../../lib/scroll.js';
 import { SiteMenu } from './SiteMenu.jsx';
 
@@ -41,7 +43,7 @@ export function Header() {
   const go = (progress) => (event) => {
     event.preventDefault();
     setIsOpen(false);
-    scrollToProgress(progress);
+    scrollToProgress(progress, event);
   };
 
   return (
@@ -55,10 +57,10 @@ export function Header() {
           {/* O logo é branco: no tema claro vira escuro para manter o contraste. */}
           <img
             src="/assets/img/logo-vanderlei-fernandes.png"
-            alt="Vanderlei Fernandes, ir para o início"
+            alt={tr('Vanderlei Fernandes, ir para o início', 'Vanderlei Fernandes, back to top')}
             width="960"
             height="210"
-            className="site-logo h-10 w-auto light:invert phone:h-8"
+            className="site-logo h-10 w-auto light:invert phone:h-8 tiny:h-6"
           />
         </a>
 
@@ -76,15 +78,16 @@ export function Header() {
             className={`${PILL} enter [--from:-24px] [--delay:0.1s] gap-2 phone:px-4 phone:text-[13px] tiny:w-[46px] tiny:justify-center tiny:px-0`}
           >
             <Icon name="download" className="hbtn-download size-4" />
-            <span className="tiny:sr-only">Baixar currículo</span>
+            <span className="tiny:sr-only">{tr('Baixar currículo', 'Download résumé')}</span>
           </a>
+          <LangToggle className={`${PILL} enter [--from:-24px] [--delay:0.115s] justify-center gap-2 px-3.5 phone:w-[46px] phone:px-0`} />
           <button
             ref={toggleRef}
             type="button"
             onClick={() => setIsOpen((open) => !open)}
             aria-expanded={isOpen}
             aria-controls="site-menu"
-            aria-label={isOpen ? 'Fechar menu' : 'Abrir menu'}
+            aria-label={isOpen ? tr('Fechar menu', 'Close menu') : tr('Abrir menu', 'Open menu')}
             className={`${PILL} enter [--from:-24px] [--delay:0.13s] hbtn-menu w-[62px] justify-center px-0 phone:w-[46px]`}
           >
             <span

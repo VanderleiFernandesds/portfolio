@@ -25,7 +25,11 @@ export function useScramble(text, duration = 420) {
     frame.current = requestAnimationFrame(tick);
   }, [text, duration]);
 
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  // Ao trocar de idioma, o texto exibido acompanha o novo.
+  useEffect(() => {
+    setShown(text);
+    return () => cancelAnimationFrame(frame.current);
+  }, [text]);
 
   // O texto invisível reserva a largura, para nada se mexer durante o efeito.
   const node = (
